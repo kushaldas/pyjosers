@@ -271,15 +271,20 @@ fn sign(
 }
 /// Verify the original encoded protected header and signature, returning bytes.
 #[pyfunction]
+#[pyo3(signature = (s, token, detached, understood, serialized_size=None))]
 fn verify(
     py: Python<'_>,
     s: String,
     token: String,
     detached: Option<Vec<u8>>,
     understood: Vec<String>,
+    serialized_size: Option<usize>,
 ) -> PyResult<Py<PyBytes>> {
     let bytes = py.detach(move || {
-        if token.len() > jose_rs::MAX_TOKEN_BYTES {
+        // `token` is an internal flattened-JSON adapter. Compact input near the
+        // limit can legitimately expand past the limit in this representation.
+        let checked_size = serialized_size.unwrap_or(token.len());
+        if checked_size > jose_rs::MAX_TOKEN_BYTES {
             return Err(InvalidJWSObject::new_err("token too large"));
         }
         let jws: jose_rs::jws::json::FlattenedJws = parse(&token)?;

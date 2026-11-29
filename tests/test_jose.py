@@ -312,6 +312,72 @@ def test_large_token_limit_and_failed_import_clears_state(key):
         _ = verified.payload
 
 
+def _base64url_length(size):
+    whole, remainder = divmod(size, 3)
+    return whole * 4 + (0, 2, 3)[remainder]
+
+
+def _payload_size_for_encoded_budget(budget):
+    size = budget * 3 // 4
+    while _base64url_length(size) > budget:
+        size -= 1
+    while _base64url_length(size + 1) <= budget:
+        size += 1
+    return size
+
+
+def _jws_wire(obj, serialization):
+    if serialization == "compact":
+        return obj.serialize(compact=True)
+    flattened = json_decode(obj.serialize(compact=False))
+    if serialization == "flattened":
+        return json_encode(flattened)
+    payload = flattened.pop("payload")
+    return json_encode({"payload": payload, "signatures": [flattened]})
+
+
+@pytest.fixture(scope="module")
+def near_limit_jws(signing_keys):
+    key = signing_keys["oct"]
+    result = {}
+    for serialization in ("compact", "flattened", "general"):
+        empty = JWS(b"")
+        empty.add_signature(key, protected={"alg": "HS256"})
+        overhead = len(_jws_wire(empty, serialization))
+        if serialization == "compact":
+            # This is the exact valid size from the regression report. Its
+            # internal flattened JSON representation exceeds MAX_TOKEN_BYTES.
+            payload_size = 3_145_674
+        else:
+            payload_size = _payload_size_for_encoded_budget(MAX_TOKEN_BYTES - overhead)
+        expected = b"x" * payload_size
+        signed = JWS(expected)
+        signed.add_signature(key, protected={"alg": "HS256"})
+        wire = _jws_wire(signed, serialization)
+        if serialization != "compact":
+            assert MAX_TOKEN_BYTES - 3 <= len(wire) <= MAX_TOKEN_BYTES
+        result[serialization] = (wire, expected)
+    assert len(result["compact"][0]) == 4_194_297
+    protected, payload, signature = result["compact"][0].split(".")
+    assert len(json_encode({"payload": payload, "protected": protected,
+                            "signature": signature})) > MAX_TOKEN_BYTES
+    return key, result
+
+
+@pytest.mark.parametrize("serialization", ["compact", "flattened", "general"])
+@pytest.mark.parametrize("use_key_set", [False, True])
+def test_near_limit_jws_verifies_original_serialization(near_limit_jws, serialization, use_key_set):
+    key, tokens = near_limit_jws
+    wire, expected = tokens[serialization]
+    verifier = key
+    if use_key_set:
+        verifier = JWKSet()
+        verifier.add(key)
+    received = JWS.from_jose_token(wire)
+    received.verify(verifier)
+    assert received.payload == expected
+
+
 def test_default_jwkset_byte_budget():
     from pyjosers.jwk import SetLimits
 

@@ -7,6 +7,8 @@
   `RSA-OAEP` without rebuilding. The broader `legacy` feature remains optional.
 - Raise the token size limit to 4 MiB and the default JWK Set import
   budget to 16 MiB through jose-rs 0.13.1.
+- Verify near-limit compact and JSON JWS inputs against their original
+  serialized size rather than a larger internal JSON adapter.
 - Refresh compatible transitive Rust dependencies.
 - Update the jwcrypto interoperability test dependency to 1.6.2.
 - Keep Python 3.10+, Rust 1.89+, PyO3 0.30.1 and the public Python API

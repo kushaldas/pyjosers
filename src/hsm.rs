@@ -149,9 +149,8 @@ impl Pkcs11Verifier {
         understood: Vec<String>,
     ) -> PyResult<Py<PyBytes>> {
         let bytes = py.detach(|| {
-            if token.len() > jose_rs::MAX_TOKEN_BYTES {
-                return Err(crate::InvalidJWSObject::new_err("token too large"));
-            }
+            // JWS.deserialize checks the caller's original serialization. This
+            // token is an internal flattened-JSON adapter which can be larger.
             jose_rs::jws::json::verify_flattened_opts(
                 self.inner.as_ref(),
                 &parse(&token)?,
