@@ -3,8 +3,8 @@
 ## 0.4.2 - 2026-11-29
 
 - Update the published jose-rs backend to 0.13.1. Its new `rsa-oaep`
-  feature remains included through the existing `legacy` feature; default
-  algorithm availability is unchanged.
+  feature is enabled in default wheels so Python users can use SHA-1
+  `RSA-OAEP` without rebuilding. The broader `legacy` feature remains optional.
 - Raise the token size limit to 4 MiB and the default JWK Set import
   budget to 16 MiB through jose-rs 0.13.1.
 - Refresh compatible transitive Rust dependencies.

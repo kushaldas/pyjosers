@@ -29,19 +29,20 @@ Source builds use published crates.io jose-rs 0.13.1, Kryptering 0.7.1 and PyO3
 Features
 --------
 
-Default builds enable ``post-quantum`` and ``pkcs11``. To build only classical
-software operations::
+Default builds enable ``post-quantum``, ``pkcs11`` and SHA-1-based
+``rsa-oaep`` interoperability. To build only classical software operations::
 
    maturin build --release --locked --no-default-features
 
-For optional SHA-1-based RSA-OAEP interoperability::
+To build only SHA-1-based RSA-OAEP interoperability::
 
-   maturin build --release --locked --features legacy
+   maturin build --release --locked --no-default-features --features rsa-oaep
 
-The ``legacy`` feature enables upstream deprecated support, but the public
-Python API still rejects unsigned ``alg=none`` tokens. New deployments should
-use ``RSA-OAEP-256``. ``pyjosers.algorithms`` reflects the compiled features;
-``pyjosers.POST_QUANTUM`` and ``pyjosers.PKCS11`` expose capabilities.
+The broader ``legacy`` feature remains available for upstream deprecated
+support, but the public Python API still rejects unsigned ``alg=none`` tokens.
+New deployments should use ``RSA-OAEP-256``. ``pyjosers.algorithms`` reflects
+the compiled features; ``pyjosers.POST_QUANTUM``, ``pyjosers.PKCS11`` and
+``pyjosers.RSA_OAEP`` expose capabilities.
 
 A PKCS#11 build does not require a hardware token or vendor library at build
 time. The vendor shared library is loaded only when creating a provider.

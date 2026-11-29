@@ -61,6 +61,8 @@ Feature checks
    pytest -q
    maturin develop --no-default-features --features post-quantum
    pytest -q
+   maturin develop --no-default-features --features rsa-oaep
+   pytest -q
    maturin develop --features legacy
    pytest -q
    maturin develop
@@ -90,8 +92,9 @@ Python tests, executable examples, Rust formatting/linting and strict Sphinx
 checks. Branch pushes do not start another copy of CI. The full
 ``.github/workflows/ci.yml`` workflow runs on pushes to ``main``, manual dispatch
 and release calls. It tests
-Python 3.10 and 3.14, Rust 1.89, minimal/PKCS#11-only/post-quantum-only/legacy
-features, executable examples, and strict documentation.
+Python 3.10 and 3.14, Rust 1.89,
+minimal/PKCS#11-only/post-quantum-only/RSA-OAEP-only/legacy features,
+executable examples, and strict documentation.
 The reusable ``wheels.yml`` workflow builds and tests manylinux x86_64 and
 aarch64, macOS aarch64, and Windows x86_64 and aarch64 wheels. It also builds
 and tests the source distribution outside the checkout. Linux jobs provision

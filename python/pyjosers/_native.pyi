@@ -13,6 +13,7 @@ class JWTInvalidClaimValue(JoseError): ...
 class UnsupportedAlgorithm(JoseError): ...
 POST_QUANTUM: bool
 PKCS11: bool
+RSA_OAEP: bool
 LEGACY: bool
 MAX_TOKEN_BYTES: int
 

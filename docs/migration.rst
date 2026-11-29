@@ -133,8 +133,8 @@ Intentional differences
 
 * secp256k1, X448, RSA1_5 and JWE compression remain
   unsupported. X25519, ECDH-ES, PBES2, GCMKW, AAD and general JWE are supported.
-* SHA-1 RSA-OAEP needs an explicit ``legacy`` build. Unsigned tokens remain
-  unavailable.
+* SHA-1 RSA-OAEP is available in default wheels for legacy interoperability.
+  Unsigned tokens remain unavailable.
 * Key exports default to including private data for API compatibility, but
   public export drops unknown extension members and rejects symmetric keys.
 * Cryptography-object access (``get_op_key``), arbitrary hash objects for
@@ -196,5 +196,5 @@ Key and token handling
   with the same key material; operation checks remain enforced.
 
 Authenticated result APIs are additive. Existing ``verify``, ``decrypt`` and
-``validate`` workflows remain available. Default builds still enable PKCS#11 and
-post-quantum support, with legacy SHA-1 RSA-OAEP opt-in only.
+``validate`` workflows remain available. Default builds enable PKCS#11,
+post-quantum support and SHA-1 RSA-OAEP interoperability.

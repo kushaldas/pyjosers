@@ -65,6 +65,8 @@ jobs:
             args: --no-default-features --features pkcs11
           - name: post-quantum-only
             args: --no-default-features --features post-quantum
+          - name: rsa-oaep-only
+            args: --no-default-features --features rsa-oaep
           - name: legacy
             args: --features legacy
     name: Feature tests (${{ matrix.name }})

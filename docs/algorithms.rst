@@ -49,11 +49,13 @@ nor enabling these algorithms claims a validated FIPS cryptographic module.
 Encryption
 ----------
 
-Key management: ``dir``, ``A128KW``, ``A192KW``, ``A256KW``, ``RSA-OAEP-256``,
+Key management: ``dir``, ``A128KW``, ``A192KW``, ``A256KW``, ``RSA-OAEP``,
+``RSA-OAEP-256``,
 ``ECDH-ES``, ``ECDH-ES+A128KW``, ``ECDH-ES+A192KW``, ``ECDH-ES+A256KW``,
 ``A128GCMKW``, ``A192GCMKW``, ``A256GCMKW``, ``PBES2-HS256+A128KW``,
 ``PBES2-HS384+A192KW``, and ``PBES2-HS512+A256KW``.
-An optional ``legacy`` build also provides SHA-1-based ``RSA-OAEP``.
+``RSA-OAEP`` uses SHA-1 for legacy interoperability; prefer ``RSA-OAEP-256``
+where peers support it.
 
 Content encryption: ``A128GCM``, ``A192GCM``, ``A256GCM``, ``A128CBC-HS256``,
 ``A192CBC-HS384``, ``A256CBC-HS512``.

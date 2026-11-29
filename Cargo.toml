@@ -17,10 +17,11 @@ name = "_native"
 crate-type = ["cdylib"]
 
 [features]
-default = ["post-quantum", "pkcs11"]
+default = ["post-quantum", "pkcs11", "rsa-oaep"]
 post-quantum = ["jose-rs/post-quantum", "kryptering/post-quantum"]
 pkcs11 = ["jose-rs/pkcs11", "kryptering/pkcs11"]
-legacy = ["jose-rs/deprecated"]
+rsa-oaep = ["jose-rs/rsa-oaep"]
+legacy = ["rsa-oaep", "jose-rs/deprecated"]
 
 [dependencies]
 pyo3 = { version = "=0.30.1", features = ["extension-module", "abi3-py310"] }

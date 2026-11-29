@@ -12,7 +12,7 @@ from jwcrypto import jwk as peer_jwk, jwe as peer_jwe
 
 from pyjosers import (JWK, JWKSet, JWE, JWS, JWT, SetLimits, SelectionPolicy,
                       JWKThumbprintURI, Authenticated, capabilities, jwt,
-                      is_authentication_failure)
+                      is_authentication_failure, RSA_OAEP)
 from pyjosers.common import base64url_encode, base64url_decode, json_encode
 from pyjosers.algorithms import JWE_ALGORITHMS, JWE_ENCRYPTIONS, JWS_ALGORITHMS
 
@@ -25,6 +25,9 @@ def test_capability_tables_match_build():
     assert capabilities.find("jws", "ES256K").status == "unsupported"
     assert capabilities.find("jws", "none").available is False
     assert capabilities.find("jws", "ML-DSA-65").available == capabilities.features()["post-quantum"]
+    assert capabilities.find("jwe", "RSA-OAEP").available == RSA_OAEP
+    assert ("RSA-OAEP" in JWE_ALGORITHMS) == RSA_OAEP
+    assert capabilities.features()["rsa-oaep"] == RSA_OAEP
     assert capabilities.find("jwe", "unknown") is None
 
 

@@ -455,6 +455,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         UnsupportedAlgorithm
     );
     m.add("POST_QUANTUM", cfg!(feature = "post-quantum"))?;
+    m.add("RSA_OAEP", cfg!(feature = "rsa-oaep"))?;
     m.add("LEGACY", cfg!(feature = "legacy"))?;
     m.add("PKCS11", cfg!(feature = "pkcs11"))?;
     m.add("MAX_TOKEN_BYTES", jose_rs::MAX_TOKEN_BYTES)?;

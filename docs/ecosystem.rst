@@ -53,11 +53,11 @@ Python 3.11, 9.1.1 for Python 3.12 and 9.2.0 for Python 3.13 and newer.
 Release 0.4.2
 -------------
 
-The release updates jose-rs from 0.12.1 to 0.13.1. Public Python API
-signatures and default algorithm availability remain unchanged. The existing
-``legacy`` build feature enables upstream's ``deprecated`` feature, which
-includes ``rsa-oaep`` for RSA-OAEP with SHA-1. No backend patches or vendored
-code are needed.
+The release updates jose-rs from 0.12.1 to 0.13.1. Its dedicated ``rsa-oaep``
+feature is enabled in default wheels, providing RSA-OAEP with SHA-1 for legacy
+interoperability without also enabling all deprecated identifiers. The existing
+``legacy`` build feature remains available. No backend patches or vendored code
+are needed.
 
 The token size limit is now 4 MiB, and the default JWK Set import budget is
 16 MiB. Applications accepting large inputs should account for these higher
@@ -75,7 +75,7 @@ unchanged.
 
 Validation on Python 3.14 passed 407 tests with one external admin checkout
 skip, plus all 90 documentation examples. Strict HTML documentation, Rust
-formatting, all-feature Clippy and Rust library tests, minimal and legacy
-feature checks, and the Rust 1.89 all-feature check passed.
+formatting, all-feature Clippy and Rust library tests, minimal, RSA-OAEP-only
+and legacy feature checks, and the Rust 1.89 all-feature check passed.
 ``cargo audit --deny warnings`` reported no vulnerabilities. The locked
 release wheel and source distribution built successfully.

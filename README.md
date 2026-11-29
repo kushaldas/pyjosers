@@ -19,7 +19,7 @@ and `pyo3 =0.30.1`. Wheels and source builds need no sibling checkout.
 See `docs/tokens.rst` for Ed448 signing, embedded key discovery and verified key indices.
 
 The API supports ECDH/X25519, AES-GCM key wrapping, password encryption,
-general JWE, external AAD, encrypted key files, bounded JWKS selection,
+RSA-OAEP and RSA-OAEP-256, general JWE, external AAD, encrypted key files, bounded JWKS selection,
 capability reports, and authenticated payload/header results. Private PEM
 export requires an explicit password choice (`None` for plaintext).
 
