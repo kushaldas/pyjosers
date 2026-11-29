@@ -183,7 +183,7 @@ Key and token handling
 
 * Private PEM export requires ``password=None`` for plaintext or password bytes
   for encrypted PKCS#8. Omitting the password argument raises ``ValueError``.
-* JWKS defaults bound imports to 4 MiB and 1,024 entries and candidate sweeps to
+* JWKS defaults bound imports to 16 MiB and 1,024 entries and candidate sweeps to
   64 keys. Explicit ``SetLimits`` / ``SelectionPolicy`` overrides support larger
   deployments. Matching/fallback behavior remains compatible within these bounds.
 * Checked claim JSON is required at creation as well as validation. Invalid

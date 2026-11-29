@@ -1,7 +1,7 @@
-Dependency status for 0.4.1
+Dependency status for 0.4.2
 ===========================
 
-Checked against crates.io and PyPI on 2026-11-18. All Rust dependencies
+Checked against crates.io and PyPI on 2026-11-29. All Rust dependencies
 come from the registry. Source builds require Rust 1.89 or later.
 
 Direct Rust dependencies
@@ -14,8 +14,8 @@ Direct Rust dependencies
      - Selected
      - Latest stable
    * - jose-rs
-     - 0.12.1
-     - 0.12.1
+     - 0.13.1
+     - 0.13.1
    * - kryptering
      - 0.7.1
      - 0.7.1
@@ -46,6 +46,36 @@ Python tooling
 --------------
 
 Builds require maturin >=1.16,<2. Development extras require pytest >=9.2 and
-jwcrypto >=1.6.1; documentation uses Furo >=2025.12.19. Sphinx is selected by
+jwcrypto >=1.6.2; documentation uses Furo >=2025.12.19. Sphinx is selected by
 interpreter. The minimum versions are 8.1.3 for Python 3.10, 9.0.4 for
 Python 3.11, 9.1.1 for Python 3.12 and 9.2.0 for Python 3.13 and newer.
+
+Release 0.4.2
+-------------
+
+The release updates jose-rs from 0.12.1 to 0.13.1. Public Python API
+signatures and default algorithm availability remain unchanged. The existing
+``legacy`` build feature enables upstream's ``deprecated`` feature, which
+includes ``rsa-oaep`` for RSA-OAEP with SHA-1. No backend patches or vendored
+code are needed.
+
+The token size limit is now 4 MiB, and the default JWK Set import budget is
+16 MiB. Applications accepting large inputs should account for these higher
+memory budgets.
+
+``cargo update`` also refreshed curve25519-dalek 5.0.0 to 5.1.0, sha2 0.11.1
+to 0.11.2, and zerocopy/zerocopy-derive 0.8.63 to 0.8.66. All direct Rust
+dependencies are current according to ``cargo outdated --depth 1``; no
+trait-version upgrades are blocked. Python tooling is current, with the
+jwcrypto minimum updated to 1.6.2.
+
+The interoperability fixtures use integer timestamps because jwcrypto 1.6.2
+rejects fractional registered time claims. pyjosers timestamp handling is
+unchanged.
+
+Validation on Python 3.14 passed 407 tests with one external admin checkout
+skip, plus all 90 documentation examples. Strict HTML documentation, Rust
+formatting, all-feature Clippy and Rust library tests, minimal and legacy
+feature checks, and the Rust 1.89 all-feature check passed.
+``cargo audit --deny warnings`` reported no vulnerabilities. The locked
+release wheel and source distribution built successfully.

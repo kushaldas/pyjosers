@@ -87,7 +87,7 @@ Bounded key sets and rotation
 
 Imports are strict and atomic. ``add`` deduplicates equal dictionaries; JSON
 imports retain duplicate entries so ambiguous identifiers remain visible.
-Defaults bound imports to 4 MiB and 1,024 entries, and selection to 64 candidate
+Defaults bound imports to 16 MiB and 1,024 entries, and selection to 64 candidate
 keys. Limits fail rather than truncating the set. ``SetLimits`` and
 ``SelectionPolicy`` expose overrides.
 

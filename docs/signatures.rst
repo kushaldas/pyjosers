@@ -30,7 +30,7 @@ if at least one signature verifies with the supplied key or key set.
 ``is_valid`` is true only if all entries verify. It does not raise merely
 because an individual signature fails.
 
-At most 64 signatures and 1 MiB of serialized token data are accepted. JSON
+At most 64 signatures and 4 MiB of serialized token data are accepted. JSON
 members must be unique, and base64url encodings must use the canonical,
 unpadded JOSE alphabet. These restrictions also apply to untrusted parsing.
 

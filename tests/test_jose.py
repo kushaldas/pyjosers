@@ -2,7 +2,7 @@
 import json
 import time
 import pytest
-from pyjosers import JWK, JWKSet, JWS, JWE, JWT, Validation, JoseError, POST_QUANTUM
+from pyjosers import JWK, JWKSet, JWS, JWE, JWT, Validation, JoseError, POST_QUANTUM, MAX_TOKEN_BYTES
 from pyjosers import jwt, x509
 from pyjosers.algorithms import JWS_ALGORITHMS
 from pyjosers.common import json_encode, base64url_encode, json_decode
@@ -241,8 +241,8 @@ def test_post_quantum(alg):
 def test_malformed_input_limits(key):
     with pytest.raises(JoseError):
         JWK.generate(kty="RSA", size=1024)
-    with pytest.raises(JoseError):
-        JWS.from_jose_token("x" * (1024 * 1024 + 1))
+    with pytest.raises(InvalidJWSObject, match="token too large"):
+        JWS.from_jose_token("x" * (MAX_TOKEN_BYTES + 1))
     with pytest.raises(ValueError):
         JWK.from_json('{"kty":"EC","kty":"RSA"}')
     with pytest.raises(JoseError):
@@ -294,3 +294,25 @@ def test_exception_roundtrip():
     import pickle
     error = JWTExpired("expired")
     assert isinstance(pickle.loads(pickle.dumps(error)), JWTExpired)
+
+
+def test_large_token_limit_and_failed_import_clears_state(key):
+    assert MAX_TOKEN_BYTES == 4 * 1024 * 1024
+    payload = b"x" * (1024 * 1024)
+    signed = JWS(payload)
+    signed.add_signature(key, protected={"alg": "ES256"})
+    token = signed.serialize(compact=True)
+    assert 1024 * 1024 < len(token) < MAX_TOKEN_BYTES
+    verified = JWS.from_jose_token(token)
+    verified.verify(key.public())
+    assert verified.payload == payload
+    with pytest.raises(InvalidJWSObject, match="token too large"):
+        verified.deserialize("x" * (MAX_TOKEN_BYTES + 1))
+    with pytest.raises(InvalidJWSObject):
+        _ = verified.payload
+
+
+def test_default_jwkset_byte_budget():
+    from pyjosers.jwk import SetLimits
+
+    assert SetLimits().max_bytes == 16 * 1024 * 1024
