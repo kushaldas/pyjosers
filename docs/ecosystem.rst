@@ -73,7 +73,7 @@ The interoperability fixtures use integer timestamps because jwcrypto 1.6.2
 rejects fractional registered time claims. pyjosers timestamp handling is
 unchanged.
 
-Validation on Python 3.14 passed 419 tests with one external admin checkout
+Validation on Python 3.14 passed 420 tests with one external admin checkout
 skip, plus all 90 documentation examples. Strict HTML documentation, Rust
 formatting, all-feature Clippy and Rust library tests, minimal, RSA-OAEP-only
 and legacy feature checks, and the Rust 1.89 all-feature check passed.

@@ -1,7 +1,7 @@
 //! Owned-data Python boundary for jose-rs. Cryptographic work runs without the GIL.
 use jose_rs::{jwk, JoseError as RustError, JoseHeader, JwsAlgorithm};
 use pyo3::prelude::*;
-use pyo3::types::PyBytes;
+use pyo3::types::{PyAny, PyBytes};
 use serde::{de::DeserializeOwned, Serialize};
 
 mod envelopes;
@@ -275,11 +275,19 @@ fn sign(
 fn verify(
     py: Python<'_>,
     s: String,
-    token: String,
+    token: &Bound<'_, PyAny>,
     detached: Option<Vec<u8>>,
     understood: Vec<String>,
     serialized_size: Option<usize>,
 ) -> PyResult<Py<PyBytes>> {
+    // A string subclass carries the original size through existing three-argument
+    // verifier protocols which delegate back to this function.
+    let carried_size = token
+        .getattr("_pyjosers_serialized_size")
+        .ok()
+        .and_then(|value| value.extract().ok());
+    let serialized_size = serialized_size.or(carried_size);
+    let token: String = token.extract()?;
     let bytes = py.detach(move || {
         // `token` is an internal flattened-JSON adapter. Compact input near the
         // limit can legitimately expand past the limit in this representation.

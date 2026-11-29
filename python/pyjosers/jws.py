@@ -12,6 +12,16 @@ from .results import Authenticated
 default_allowed_algs = list(JWS_ALGORITHMS)
 
 
+class _VerificationToken(str):
+    """String-compatible adapter retaining the caller's serialized byte size."""
+    _pyjosers_serialized_size: int
+
+    def __new__(cls, value: str, serialized_size: int):
+        result = super().__new__(cls, value)
+        result._pyjosers_serialized_size = serialized_size
+        return result
+
+
 def _header(entry: dict) -> dict:
     protected = _object(base64url_decode(entry["protected"]))
     unprotected = entry.get("header", {})
@@ -255,10 +265,11 @@ class JWS:
         last_error = None
         for candidate in _candidates(key, p, self.selection_policy):
             try:
-                args = (json_encode(e), detached, self.understood_crit)
+                checked_size = self._serialized_size if self._serialized_size is not None else 0
+                args = (_VerificationToken(json_encode(e), checked_size),
+                        detached, self.understood_crit)
                 return (candidate._verify(*args) if hasattr(candidate, "_verify") else
-                        _native.verify(candidate.export(), *args,
-                                       self._serialized_size if self._serialized_size is not None else 0))
+                        _native.verify(candidate.export(), *args))
             except _native.JoseError as exc:
                 last_error = _prefer_failure(last_error, exc)
         failure = InvalidJWSSignature("no matching key verified the signature")

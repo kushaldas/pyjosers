@@ -31,6 +31,18 @@ def wrap_key(key, mode):
     return ProtocolVerifier(key)
 
 
+def test_protocol_verifier_accepts_near_limit_compact_input(signing_keys):
+    key = signing_keys["oct"]
+    payload = b"x" * 3_145_674
+    signed = JWS(payload)
+    signed.add_signature(key, protected={"alg": "HS256"})
+    wire = signed.serialize(compact=True)
+    assert len(wire) == 4_194_297
+    received = JWS.from_jose_token(wire)
+    received.verify(ProtocolVerifier(key))
+    assert received.payload == payload
+
+
 def signed(key, **header):
     obj = JWS(b"payload", understood_crit=["custom"])
     obj.add_signature(key, protected={"alg": "HS256", **header})
