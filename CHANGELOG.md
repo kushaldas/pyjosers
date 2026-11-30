@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.4.2 - 2026-11-30
+
+- Update the published jose-rs backend to 0.13.1. Its new `rsa-oaep`
+  feature is enabled in default wheels so Python users can use SHA-1
+  `RSA-OAEP` without rebuilding. The broader `legacy` feature remains optional.
+- Raise the token size limit to 4 MiB and the default JWK Set import
+  budget to 16 MiB through jose-rs 0.13.1.
+- Verify near-limit compact and JSON JWS inputs against their original
+  serialized size rather than a larger internal JSON adapter.
+- Refresh compatible transitive Rust dependencies.
+- Update the jwcrypto interoperability test dependency to 1.6.2.
+- Keep Python 3.10+, Rust 1.89+, PyO3 0.30.1 and the public Python API
+  unchanged. No backend patches or vendored dependencies are required.
+- Synchronize package, runtime and documentation versions at 0.4.2 and
+  include this changelog in the source distribution.
+
 ## 0.4.1 - 2026-11-18
 
 - Store assignments such as `key.kid = key.thumbprint()` in the JWK mapping so

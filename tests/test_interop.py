@@ -71,8 +71,10 @@ def test_jwe_both_directions(rsa_key, alg, enc):
 def test_jwt_claims_interop(signing_keys, alg):
     key = get_key(alg, signing_keys)
     other = old_jwk.JWK.from_json(key.export())
-    claims = {"iss": "https://issuer.example", "sub": "alice", "iat": time.time(),
-              "exp": time.time() + 3600, "aud": ["admin", "api"]}
+    # jwcrypto 1.6.2 requires integer registered time claims.
+    now = int(time.time())
+    claims = {"iss": "https://issuer.example", "sub": "alice", "iat": now,
+              "exp": now + 3600, "aud": ["admin", "api"]}
     ours = JWT(header={"alg": alg, "typ": "entity-statement+jwt"}, claims=claims)
     ours.make_signed_token(key)
     assert json.loads(old_jwt.JWT(jwt=ours.serialize(), key=other).claims) == claims

@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyjosers"
-version = "0.4.1"
+version = "0.4.2"
 description = "Rust-backed JOSE with a familiar jwcrypto-style Python API"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,7 +16,7 @@ Documentation = "https://pyjosers.readthedocs.org/"
 Repository = "https://github.com/kushaldas/pyjosers"
 
 [project.optional-dependencies]
-dev = ["pytest>=9.2", "jwcrypto>=1.6.1", "pyjosers[docs]", "maturin>=1.16,<2"]
+dev = ["pytest>=9.2", "jwcrypto>=1.6.2", "pyjosers[docs]", "maturin>=1.16,<2"]
 docs = [
     "sphinx>=9.2; python_version >= '3.13'",
     "sphinx>=9.1.1; python_version == '3.12'",
@@ -29,6 +29,7 @@ docs = [
 python-source = "python"
 module-name = "pyjosers._native"
 include = [
+    { path = "CHANGELOG.md", format = "sdist" },
     { path = "docs/*.rst", format = "sdist" },
     { path = "docs/conf.py", format = "sdist" },
     { path = "tests/*.py", format = "sdist" },

@@ -1,7 +1,7 @@
 //! Owned-data Python boundary for jose-rs. Cryptographic work runs without the GIL.
 use jose_rs::{jwk, JoseError as RustError, JoseHeader, JwsAlgorithm};
 use pyo3::prelude::*;
-use pyo3::types::PyBytes;
+use pyo3::types::{PyAny, PyBytes};
 use serde::{de::DeserializeOwned, Serialize};
 
 mod envelopes;
@@ -72,6 +72,28 @@ fn parse<T: DeserializeOwned>(s: &str) -> PyResult<T> {
 fn json<T: Serialize>(v: &T) -> PyResult<String> {
     serde_json::to_string(v).map_err(|e| JoseError::new_err(e.to_string()))
 }
+
+/// Extract a flattened JWS adapter and enforce its effective serialized size.
+///
+/// Python's internal string subclass carries the original wire size when a
+/// compact token expands during normalization. Ordinary strings fall back to
+/// their own UTF-8 byte length, keeping direct native entry points bounded.
+pub(crate) fn checked_verification_token(
+    token: &Bound<'_, PyAny>,
+    serialized_size: Option<usize>,
+) -> PyResult<String> {
+    let carried_size = token
+        .getattr("_pyjosers_serialized_size")
+        .ok()
+        .and_then(|value| value.extract().ok());
+    let token: String = token.extract()?;
+    let checked_size = serialized_size.or(carried_size).unwrap_or(token.len());
+    if checked_size > jose_rs::MAX_TOKEN_BYTES {
+        return Err(InvalidJWSObject::new_err("token too large"));
+    }
+    Ok(token)
+}
+
 fn key(s: &str) -> PyResult<jwk::Jwk> {
     parse(s)
 }
@@ -271,17 +293,17 @@ fn sign(
 }
 /// Verify the original encoded protected header and signature, returning bytes.
 #[pyfunction]
+#[pyo3(signature = (s, token, detached, understood, serialized_size=None))]
 fn verify(
     py: Python<'_>,
     s: String,
-    token: String,
+    token: &Bound<'_, PyAny>,
     detached: Option<Vec<u8>>,
     understood: Vec<String>,
+    serialized_size: Option<usize>,
 ) -> PyResult<Py<PyBytes>> {
+    let token = checked_verification_token(token, serialized_size)?;
     let bytes = py.detach(move || {
-        if token.len() > jose_rs::MAX_TOKEN_BYTES {
-            return Err(InvalidJWSObject::new_err("token too large"));
-        }
         let jws: jose_rs::jws::json::FlattenedJws = parse(&token)?;
         let k = key(&s)?;
         jose_rs::jws::json::verify_flattened_with_jwk_opts(
@@ -455,6 +477,7 @@ fn _native(m: &Bound<'_, PyModule>) -> PyResult<()> {
         UnsupportedAlgorithm
     );
     m.add("POST_QUANTUM", cfg!(feature = "post-quantum"))?;
+    m.add("RSA_OAEP", cfg!(feature = "rsa-oaep"))?;
     m.add("LEGACY", cfg!(feature = "legacy"))?;
     m.add("PKCS11", cfg!(feature = "pkcs11"))?;
     m.add("MAX_TOKEN_BYTES", jose_rs::MAX_TOKEN_BYTES)?;

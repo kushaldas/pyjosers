@@ -28,9 +28,10 @@ Key management
 
 ``dir`` uses the octet key as the content key: GCM requires 128/192/256 bits;
 CBC-HMAC requires 256/384/512 bits respectively. AES-KW and AES-GCMKW wrapping
-keys require the bit size in their algorithm name. RSA-OAEP-256 uses public keys
-for encryption and private keys for decryption. SHA-1 RSA-OAEP requires a legacy
-build. IVs, tags and wrapping parameters are generated in Rust.
+keys require the bit size in their algorithm name. RSA-OAEP and RSA-OAEP-256 use
+public keys for encryption and private keys for decryption. RSA-OAEP uses SHA-1
+for legacy interoperability; prefer RSA-OAEP-256 where possible. IVs, tags and
+wrapping parameters are generated in Rust.
 
 ECDH-ES and ECDH-ES+A128KW/A192KW/A256KW support P-256, P-384, P-521 and
 X25519. Agreement keys require ``deriveKey`` permission. Protected ``apu`` and

@@ -1,5 +1,4 @@
-"""Supported JOSE names, deliberately excluding unsecured and legacy algorithms."""
-from ._native import POST_QUANTUM, LEGACY
+"""Supported JOSE names, deliberately excluding unsecured algorithms."""
 
 from .capabilities import available
 

@@ -31,7 +31,7 @@ def test_softhsm(tmp_path, rsa_key):
     # A child interpreter avoids global PKCS#11 initialization affecting other tests.
     script = '''
 import gc, json, sys
-from pyjosers import JWK, JWS, JWT, JoseError, is_authentication_failure
+from pyjosers import JWK, JWS, JWT, JoseError, MAX_TOKEN_BYTES, is_authentication_failure
 from pyjosers.hsm import Pkcs11Provider, Pkcs11Signer, Pkcs11Verifier
 provider = Pkcs11Provider.with_token(sys.argv[1], "pyjosers-test")
 assert provider.slot_id >= 0
@@ -40,6 +40,12 @@ public = JWK.from_pem(open(sys.argv[2], "rb").read()).public()
 for alg, label in [("RS256", "signing"), ("PS256", "signing"), ("HS256", "hmac")]:
     signer = Pkcs11Signer(session, label, alg)
     verifier = Pkcs11Verifier(session, label, alg)
+    try:
+        verifier._verify("x" * (MAX_TOKEN_BYTES + 1), None, [])
+    except JoseError as error:
+        assert "token too large" in str(error)
+    else:
+        raise AssertionError("direct HSM verification must enforce the token limit")
     obj = JWS(b"payload")
     obj.add_signature(signer, protected={"alg": alg})
     parsed = JWS.from_jose_token(obj.serialize())

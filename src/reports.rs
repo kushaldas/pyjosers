@@ -52,6 +52,7 @@ fn record_failure(previous: &mut Option<Failure>, current: Failure) {
 
 #[pyfunction]
 #[allow(clippy::too_many_arguments)]
+#[pyo3(signature = (keys, token, detached, understood, candidates, all, serialized_size=None))]
 fn verify_batch(
     py: Python<'_>,
     keys: Vec<String>,
@@ -60,9 +61,13 @@ fn verify_batch(
     understood: Vec<String>,
     candidates: Vec<Vec<usize>>,
     all: bool,
+    serialized_size: Option<usize>,
 ) -> PyResult<BatchResult> {
     let (payload, report) = py.detach(move || {
-        if token.len() > jose_rs::MAX_TOKEN_BYTES {
+        // `token` is a normalized general-JSON adapter, not necessarily the
+        // serialization supplied by the caller. Enforce the original size.
+        let checked_size = serialized_size.unwrap_or(token.len());
+        if checked_size > jose_rs::MAX_TOKEN_BYTES {
             return Err(InvalidJWSObject::new_err("token too large"));
         }
         let input: GeneralJws = parse(&token)?;

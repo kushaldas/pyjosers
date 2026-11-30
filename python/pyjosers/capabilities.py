@@ -39,4 +39,5 @@ def find(kind: str, identifier: str) -> Capability | None:
 
 def features() -> dict[str, bool]:
     """Report installed Cargo features using pyjosers feature names."""
-    return {"post-quantum": _native.POST_QUANTUM, "pkcs11": _native.PKCS11, "legacy": _native.LEGACY}
+    return {"post-quantum": _native.POST_QUANTUM, "pkcs11": _native.PKCS11,
+            "rsa-oaep": _native.RSA_OAEP, "legacy": _native.LEGACY}

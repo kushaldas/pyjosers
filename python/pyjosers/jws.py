@@ -12,6 +12,16 @@ from .results import Authenticated
 default_allowed_algs = list(JWS_ALGORITHMS)
 
 
+class _VerificationToken(str):
+    """String-compatible adapter retaining the caller's serialized byte size."""
+    _pyjosers_serialized_size: int
+
+    def __new__(cls, value: str, serialized_size: int):
+        result = super().__new__(cls, value)
+        result._pyjosers_serialized_size = serialized_size
+        return result
+
+
 def _header(entry: dict) -> dict:
     protected = _object(base64url_decode(entry["protected"]))
     unprotected = entry.get("header", {})
@@ -80,6 +90,7 @@ class JWS:
         self._detached = False
         self._valid = False
         self._compact_input = False
+        self._serialized_size: int | None = None
         self.allowed_algs = list(default_allowed_algs)
         self.understood_crit = list(understood_crit)
         self.allow_key_reference_headers = allow_key_reference_headers
@@ -154,11 +165,13 @@ class JWS:
         entry = json_decode(raw)
         entry.pop("payload", None)
         self._entries.append(entry)
+        self._serialized_size = None
         self._valid = True
 
     def detach_payload(self) -> None:
         """Omit payload on serialization; retain bytes for local signing."""
         self._detached = True
+        self._serialized_size = None
 
     def serialize(self, compact: bool = False) -> str:
         """Serialize existing signatures. Compact form requires one protected signature."""
@@ -189,6 +202,7 @@ class JWS:
         self._authenticated = None
         self._payload = None
         self._entries = []
+        self._serialized_size = None
         self.verifylog = []
         raw = _bytes(raw_jws)
         if len(raw) > _native.MAX_TOKEN_BYTES:
@@ -226,6 +240,7 @@ class JWS:
         self._entries = entries
         self._detached = detached
         self._payload = payload
+        self._serialized_size = len(raw)
         if key is not None:
             self.verify(key, alg)
 
@@ -250,8 +265,13 @@ class JWS:
         last_error = None
         for candidate in _candidates(key, p, self.selection_policy):
             try:
-                args = (json_encode(e), detached, self.understood_crit)
-                return candidate._verify(*args) if hasattr(candidate, "_verify") else _native.verify(candidate.export(), *args)
+                token = json_encode(e)
+                checked_size = (self._serialized_size if self._serialized_size is not None
+                                else len(token.encode("utf-8")))
+                args = (_VerificationToken(token, checked_size),
+                        detached, self.understood_crit)
+                return (candidate._verify(*args) if hasattr(candidate, "_verify") else
+                        _native.verify(candidate.export(), *args))
             except _native.JoseError as exc:
                 last_error = _prefer_failure(last_error, exc)
         failure = InvalidJWSSignature("no matching key verified the signature")
@@ -308,7 +328,8 @@ class JWS:
                 document["payload"] = (base64url_encode(self._payload) if headers[0].get("b64", True)
                                        else self._payload.decode("utf-8"))
             payload, raw_results = _native.verify_batch(keys, json_encode(document), detached,
-                                                        self.understood_crit, candidates, policy == "all")
+                                                        self.understood_crit, candidates, policy == "all",
+                                                        self._serialized_size)
             results = []
             for value in json_decode(raw_results):
                 if value["index"] in selection_errors and not value["verified"]:
