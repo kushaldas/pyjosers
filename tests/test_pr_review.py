@@ -3,7 +3,8 @@ from decimal import Decimal
 
 import pytest
 
-from pyjosers import JWK, JWKSet, JWS, JWT, SelectionPolicy, is_authentication_failure
+from pyjosers import (JWK, JWKSet, JWS, JWT, MAX_TOKEN_BYTES, SelectionPolicy,
+                      is_authentication_failure)
 from pyjosers import _native
 from pyjosers.common import base64url_encode, json_decode, json_encode
 from pyjosers.jws import InvalidJWSSignature
@@ -41,6 +42,21 @@ def test_protocol_verifier_accepts_near_limit_compact_input(signing_keys):
     received = JWS.from_jose_token(wire)
     received.verify(ProtocolVerifier(key))
     assert received.payload == payload
+
+
+@pytest.mark.parametrize("mode", ["single", "set", "protocol"])
+def test_verification_without_wire_size_rejects_oversized_adapter(mode):
+    key = JWK.generate(kty="oct", alg="HS256")
+    obj = signed(key)
+    # Locally signed objects have no saved wire size. Inflate the internal
+    # adapter to exercise the required fallback in every verification mode.
+    obj._entries[0]["header"] = {"padding": "x" * MAX_TOKEN_BYTES}
+    obj._serialized_size = None
+    # The unprotected header is not authenticated, so this would still verify
+    # if the oversized adapter reached cryptographic verification.
+    with pytest.raises(InvalidJWSSignature):
+        obj.verify(wrap_key(key, mode))
+    assert not obj.is_valid
 
 
 def signed(key, **header):

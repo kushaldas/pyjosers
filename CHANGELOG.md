@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.2 - 2026-11-29
+## 0.4.2 - 2026-11-30
 
 - Update the published jose-rs backend to 0.13.1. Its new `rsa-oaep`
   feature is enabled in default wheels so Python users can use SHA-1

@@ -265,8 +265,10 @@ class JWS:
         last_error = None
         for candidate in _candidates(key, p, self.selection_policy):
             try:
-                checked_size = self._serialized_size if self._serialized_size is not None else 0
-                args = (_VerificationToken(json_encode(e), checked_size),
+                token = json_encode(e)
+                checked_size = (self._serialized_size if self._serialized_size is not None
+                                else len(token.encode("utf-8")))
+                args = (_VerificationToken(token, checked_size),
                         detached, self.understood_crit)
                 return (candidate._verify(*args) if hasattr(candidate, "_verify") else
                         _native.verify(candidate.export(), *args))
@@ -327,7 +329,7 @@ class JWS:
                                        else self._payload.decode("utf-8"))
             payload, raw_results = _native.verify_batch(keys, json_encode(document), detached,
                                                         self.understood_crit, candidates, policy == "all",
-                                                        self._serialized_size if self._serialized_size is not None else 0)
+                                                        self._serialized_size)
             results = []
             for value in json_decode(raw_results):
                 if value["index"] in selection_errors and not value["verified"]:

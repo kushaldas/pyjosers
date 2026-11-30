@@ -1,5 +1,5 @@
 //! PKCS#11 handles remain in Rust and retain their session for their full lifetime.
-use crate::{error, json, parse, JoseHeader, JwsAlgorithm};
+use crate::{checked_verification_token, error, json, parse, JoseHeader, JwsAlgorithm};
 use kryptering::pkcs11 as pk;
 use pyo3::prelude::*;
 use pyo3::types::PyBytes;
@@ -144,13 +144,12 @@ impl Pkcs11Verifier {
     fn _verify(
         &self,
         py: Python<'_>,
-        token: String,
+        token: &Bound<'_, PyAny>,
         detached: Option<Vec<u8>>,
         understood: Vec<String>,
     ) -> PyResult<Py<PyBytes>> {
-        let bytes = py.detach(|| {
-            // JWS.deserialize checks the caller's original serialization. This
-            // token is an internal flattened-JSON adapter which can be larger.
+        let token = checked_verification_token(token, None)?;
+        let bytes = py.detach(move || {
             jose_rs::jws::json::verify_flattened_opts(
                 self.inner.as_ref(),
                 &parse(&token)?,
