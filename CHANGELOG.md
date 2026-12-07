@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.5.0 - 2026-12-07
+
+- Update published jose-rs to 0.14.0 and Kryptering to 0.8.0. PQC signatures
+  support all three pure ML-DSA algorithms and five draft-07 composites,
+  including the new ML-DSA-65-ES384 combination.
+- Breaking composite migration: remove ML-DSA-65-Ed25519 and ML-DSA-87-Ed448.
+  ECDSA composites require draft-07 X9.62/DER encodings with no draft-03 fallback.
+  Generate fresh ECDSA composite keys and thumbprint-derived kid values, and
+  coordinate issuer/verifier cutover; retained algorithm names are unchanged.
+- Add Python regressions for every PQC algorithm, all five published draft-07
+  vectors, detached/general JWS, JWT/JWKS, policy and failed-authentication state,
+  removed algorithms and rejection of draft-03 encodings.
+- Reject AKP private PKCS#8/PEM exports consistently, including the native
+  DER API, which previously returned raw private seeds/aggregates. Use JWK JSON
+  for PQC key interchange; pure ML-DSA public SPKI export remains available.
+- Refresh compatible Rust dependencies, including stable SLH-DSA 0.2.0, raise
+  the jwcrypto test dependency to 1.6.3, and add Python 3.15 CI coverage.
+  Distribution CI explicitly requires PQC support in the default wheels.
+
 ## 0.4.2 - 2026-11-30
 
 - Update the published jose-rs backend to 0.13.1. Its new `rsa-oaep`

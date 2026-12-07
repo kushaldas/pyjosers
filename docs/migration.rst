@@ -198,3 +198,29 @@ Key and token handling
 Authenticated result APIs are additive. Existing ``verify``, ``decrypt`` and
 ``validate`` workflows remain available. Default builds enable PKCS#11,
 post-quantum support and SHA-1 RSA-OAEP interoperability.
+
+
+.. _composite-draft07-migration:
+
+Upgrading composite signatures to jose-rs 0.14.0
+------------------------------------------------
+
+The backend now uses draft-ietf-jose-pq-composite-sigs-07 with Kryptering 0.8.0.
+It adds ``ML-DSA-65-ES384`` and removes ``ML-DSA-65-Ed25519`` and
+``ML-DSA-87-Ed448``. Removed names cannot be generated, imported or used for
+signing/verification, including in ``legacy`` builds.
+
+The retained ECDSA composite names now require uncompressed X9.62 public points,
+exact DER ``ECPrivateKey`` private components and canonical, variable-length
+DER ECDSA signature components. Draft-03 keys and signatures are rejected;
+verification never retries the old encoding.
+
+Generate fresh composite ECDSA keys and new thumbprint-derived ``kid`` values.
+Coordinate issuer and verifier cutover: the retained ``alg`` strings do not
+identify the draft revision, so old keys/tokens cannot simply be relabelled.
+Composite keys use AKP JWK JSON interchange; PKCS#8/SPKI export is unavailable.
+The components must be generated together and never reused independently;
+importers must establish that provenance externally.
+
+Pure ``ML-DSA-44``, ``ML-DSA-65`` and ``ML-DSA-87`` behavior is unchanged.
+``ML-DSA-44-Ed25519`` remains supported and is covered by the draft-07 vectors.

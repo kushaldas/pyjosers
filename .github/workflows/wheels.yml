@@ -111,6 +111,7 @@ jobs:
       - name: Test the built wheel
         run: |
           uv pip install --system --no-index --find-links dist pyjosers
+          python -c 'from pyjosers import POST_QUANTUM; from pyjosers.algorithms import JWS_ALGORITHMS; assert POST_QUANTUM; assert "ML-DSA-65-ES384" in JWS_ALGORITHMS'
           python -m pytest -q
       - name: Store wheel
         uses: actions/upload-artifact@v7
@@ -146,6 +147,7 @@ jobs:
           cd "$package_dir"/pyjosers-*
           maturin build --release --strip --locked --interpreter python --out wheels
           uv pip install --system --no-index --find-links wheels pyjosers
+          python -c 'from pyjosers import POST_QUANTUM; from pyjosers.algorithms import JWS_ALGORITHMS; assert POST_QUANTUM; assert "ML-DSA-65-ES384" in JWS_ALGORITHMS'
           python -m pytest -q
       - name: Store source distribution
         uses: actions/upload-artifact@v7

@@ -35,16 +35,34 @@ Signatures
      - ML-DSA-44, ML-DSA-65, ML-DSA-87
      - AKP; requires post-quantum feature
    * - Composite ML-DSA/ECDSA
-     - ML-DSA-44-ES256, ML-DSA-65-ES256, ML-DSA-87-ES384
+     - ML-DSA-44-ES256, ML-DSA-65-ES256, ML-DSA-65-ES384, ML-DSA-87-ES384
      - AKP; requires post-quantum feature
    * - Composite ML-DSA/Edwards
-     - ML-DSA-44-Ed25519, ML-DSA-65-Ed25519, ML-DSA-87-Ed448
+     - ML-DSA-44-Ed25519
      - AKP; requires post-quantum feature
 
 ML-DSA primitives follow upstream FIPS 204 support. Composite JOSE encodings
-follow the upstream draft-ietf-jose-pq-composite-sigs-03 implementation and
+follow the upstream draft-ietf-jose-pq-composite-sigs-07 implementation and
 should be treated as draft-version-specific interchange. Neither this package
 nor enabling these algorithms claims a validated FIPS cryptographic module.
+
+All eight PQC signature algorithms support AKP key generation/import/export,
+compact and JSON JWS, detached RFC 7797 payloads, general multi-signature
+verification and JWT key-set selection. The ``post-quantum`` feature is enabled
+by default. SLH-DSA and ML-KEM primitives in Kryptering have no supported JOSE
+mapping in jose-rs 0.14.0 and are not exposed as JWS/JWE algorithms here.
+
+Composite ECDSA encodings are incompatible with draft-03. See
+:ref:`composite-draft07-migration` before upgrading stored keys or token issuers.
+
+.. doctest::
+
+   >>> from pyjosers import JWK, jwt
+   >>> key = JWK.generate(kty="AKP", alg="ML-DSA-65-ES384")
+   >>> key.kid = key.thumbprint()
+   >>> token = jwt.encode(key, {"sub": "alice"}, algorithm=key.alg, headers={"kid": key.kid})
+   >>> jwt.decode(token, key.public(), validation=jwt.Validation(allowed_algorithms=[key.alg]))
+   {'sub': 'alice'}
 
 Encryption
 ----------
