@@ -73,7 +73,7 @@ HSM operations skip when their corresponding feature is unavailable.
 Updating the upstream dependencies
 ----------------------------------
 
-jose-rs 0.13.1, Kryptering 0.7.1 and PyO3 0.30.1 are registry dependencies.
+jose-rs 0.14.0, Kryptering 0.8.0 and PyO3 0.30.1 are registry dependencies.
 Sibling checkouts are useful for inspection only; do not vendor them or add a
 path dependency to a release. Review the backend capability report, operation
 restrictions and cryptographic trait family before changing versions. Update the
@@ -92,7 +92,7 @@ Python tests, executable examples, Rust formatting/linting and strict Sphinx
 checks. Branch pushes do not start another copy of CI. The full
 ``.github/workflows/ci.yml`` workflow runs on pushes to ``main``, manual dispatch
 and release calls. It tests
-Python 3.10 and 3.14, Rust 1.89,
+Python 3.10, 3.14 and 3.15, Rust 1.89,
 minimal/PKCS#11-only/post-quantum-only/RSA-OAEP-only/legacy features,
 executable examples, and strict documentation.
 The reusable ``wheels.yml`` workflow builds and tests manylinux x86_64 and

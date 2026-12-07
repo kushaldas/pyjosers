@@ -106,6 +106,9 @@ fn key_write(
     let s = Zeroizing::new(s);
     let bytes = py.detach(move || {
         let k = key(&s)?;
+        if private {
+            crate::require_pkcs8_export(&k)?;
+        }
         if k.kty == "oct" || (k.kty == "OKP" && k.crv.as_deref() == Some("X25519")) {
             return Err(InvalidJWKValue::new_err(
                 "this key type requires JWK JSON interchange",

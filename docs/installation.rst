@@ -23,7 +23,7 @@ Build a wheel and source distribution::
    maturin build --release --locked
    maturin sdist
 
-Source builds use published crates.io jose-rs 0.13.1, Kryptering 0.7.1 and PyO3
+Source builds use published crates.io jose-rs 0.14.0, Kryptering 0.8.0 and PyO3
 0.30.1. ``Cargo.lock`` pins their versions and registry checksums.
 
 Features

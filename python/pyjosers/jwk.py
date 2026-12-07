@@ -214,7 +214,10 @@ class JWK(MutableMapping):
 
     def export_to_der(self, private_key: bool = False, *, password: bytes | None = None,
                       scheme: str = "aes256-cbc", iterations: int = 600_000) -> bytes:
-        """Export SPKI or PKCS#8 DER, optionally encrypting a private key."""
+        """Export SPKI or PKCS#8 DER, optionally encrypting a private key.
+
+        AKP private keys require JWK JSON; PKCS#8 export is unavailable.
+        """
         _nonnegative(iterations, "iterations")
         return _native.key_write(self.export(), private_key, False, _password(password), scheme, iterations)
 

@@ -14,7 +14,7 @@ print(verified.claims)
 
 Development:
 
-Release 0.4.2 uses published crates.io `jose-rs =0.13.1`, Kryptering 0.7.1,
+The current source uses published crates.io `jose-rs =0.14.0`, Kryptering 0.8.0,
 and `pyo3 =0.30.1`. Wheels and source builds need no sibling checkout.
 See `docs/tokens.rst` for Ed448 signing, embedded key discovery and verified key indices.
 

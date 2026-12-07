@@ -62,7 +62,11 @@ EC private input. DER defaults to SPKI, or PKCS#8 with ``private=True``; explici
 PKCS#1 CRT consistency, RSA size limits and RSA-PSS-specific wrapper refusals
 remain enforced. Exports use PKCS#8/SPKI, with portable Ed25519 private encoding.
 X25519 uses JWK JSON interchange; PKCS#8/SPKI import and export are unavailable upstream.
-Composite keys use JWK JSON interchange.
+Composite keys use JWK JSON interchange; PKCS#8/SPKI export is unavailable.
+Pure ML-DSA public keys can export SPKI DER/PEM, but jose-rs 0.14.0 does not
+import their algorithm OIDs. All AKP private keys require JWK JSON; their
+seeds/aggregates are not PKCS#8 documents. Use AKP JWK JSON for round-trip
+interchange for every PQC signature algorithm.
 
 Encrypted PKCS#8 uses the existing password arguments. ``max_iterations`` bounds
 import work (default 10,000,000). Export defaults to 600,000 iterations and

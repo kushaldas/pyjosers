@@ -188,6 +188,16 @@ fn key_import(py: Python<'_>, data: Vec<u8>, private: bool) -> PyResult<String> 
         )
     })
 }
+/// Refuse AKP seeds/aggregates where callers require a PKCS#8 document.
+fn require_pkcs8_export(k: &jwk::Jwk) -> PyResult<()> {
+    if k.kty == "AKP" {
+        return Err(error(RustError::UnsupportedAlgorithm(
+            "AKP private keys require JWK JSON; PKCS#8 export is unavailable".into(),
+        )));
+    }
+    Ok(())
+}
+
 /// Export PKCS#8 private or SPKI public DER.
 #[pyfunction]
 fn key_export(py: Python<'_>, s: String, private: bool) -> PyResult<Py<PyBytes>> {
@@ -197,6 +207,9 @@ fn key_export(py: Python<'_>, s: String, private: bool) -> PyResult<Py<PyBytes>>
             return Err(InvalidJWKValue::new_err(
                 "symmetric keys have no DER encoding",
             ));
+        }
+        if private {
+            require_pkcs8_export(&k)?;
         }
         let sw = jwk::jwk_to_software_key(&k).map_err(error)?;
         if private {
